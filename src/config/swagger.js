@@ -1,8 +1,5 @@
 import swaggerJsdoc from 'swagger-jsdoc';
 
-const API_VERSION = process.env.API_VERSION || 'v1';
-const API_PREFIX = `/api/${API_VERSION}`;
-
 const options = {
   definition: {
     openapi: '3.0.0',
@@ -12,7 +9,8 @@ const options = {
       description: 'MVC API documentation blank template'
     },
     servers: [
-      { url: API_PREFIX }
+      { url: '/api/v1' },
+      { url: '/api/v2' }
     ],
     components: {
       securitySchemes: {
@@ -24,7 +22,7 @@ const options = {
       }
     }
   },
-  apis: ['./src/routes/*.js', './src/controllers/*.js']
+  apis: ['./src/v*/routes/*.js', './src/v*/controllers/*.js']
 };
 
 const swaggerSpec = swaggerJsdoc(options);

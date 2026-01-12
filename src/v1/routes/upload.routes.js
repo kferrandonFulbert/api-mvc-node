@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { uploadFile } from '../controllers/upload.controller.js';
 
 const router = Router();
 
@@ -10,7 +11,6 @@ const MAX_SIZE = parseInt(process.env.UPLOAD_MAX_SIZE || String(5 * 1024 * 1024)
 
 // Ensure upload directory exists
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
@@ -48,52 +48,6 @@ const upload = multer({ storage, fileFilter: imageFileFilter, limits: { fileSize
  *     responses:
  *       201:
  *         description: File uploaded
- */
-import { uploadFile } from '../controllers/upload.controller.js';
-/*
-router.post('/', (req, res, next) => {
-  // Accept either 'file' or 'image' field names for compatibility with clients
-  const handler = upload.fields([{ name: 'file', maxCount: 1 }, { name: 'image', maxCount: 1 }]);
-  handler(req, res, (err) => {
-    if (err) return next(err);
-    // Normalize to req.file for controller compatibility
-    if (!req.file && req.files) {
-      if (req.files.file && req.files.file.length) req.file = req.files.file[0];
-      else if (req.files.image && req.files.image.length) req.file = req.files.image[0];
-    }
-    uploadFile(req, res, next);
-  });
-});
-*/
-// Compatibility: accept POST /uploads/:name (allows clients that post to /uploads/<filename>)
-/**
- * Multer disk storage configuration for handling file uploads.
- * 
- * Configures where uploaded files are stored and how they are named.
- * 
- * @type {multer.StorageEngine}
- * 
- * @description
- * - **destination**: Files are saved to the `uploadDir` directory
- * - **filename**: Generated filename follows these rules:
- *   1. Extracts the base name and extension from `req.params.name` (if provided)
- *   2. Sanitizes the base name by replacing invalid characters with hyphens
- *   3. Uses the extension from the request parameter if available
- *   4. Falls back to the extension from the original uploaded file
- *   5. If no base name is provided, generates a unique filename using timestamp and random string
- *   6. Appends the determined extension to create the final filename
- * 
- * @example
- * // Request with custom name: /upload?name=my-document.pdf
- * // Result: my-document.pdf
- * 
- * @example
- * // Request with invalid characters: /upload?name=my@#$file.txt
- * // Result: my-----file.txt
- * 
- * @example
- * // Request with no custom name
- * // Result: 1704067200000-a7f2k9.pdf (timestamp-random + extension)
  */
 
 const storageWithName = multer.diskStorage({

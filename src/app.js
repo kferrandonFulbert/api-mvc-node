@@ -1,22 +1,20 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import authRoutes from './routes/auth.routes.js';
-import userRoutes from './routes/user.routes.js';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+import fs from 'fs';
+import path from 'path';
 import { pinoMiddleware } from './utils/logger.js';
 import { rateLimit } from 'express-rate-limit'
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
-//import multer from 'multer';
-
-
 
 dotenv.config();
 
 const app = express();
-
-const API_VERSION = process.env.API_VERSION || 'v1';
-const API_PREFIX = `/api/${API_VERSION}`;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || 'uploads';
 
@@ -40,12 +38,53 @@ app.use(`/${UPLOAD_DIR}`, express.static(UPLOAD_DIR));
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get('/docs.json', (req, res) => res.json(swaggerSpec));
 
-app.use(`${API_PREFIX}/auth`, authRoutes);
-app.use(`${API_PREFIX}/users`, userRoutes);
+// Export function to initialize routes
+export async function initializeRoutes() {
+  const versionsDir = path.join(__dirname, './');
+  const versionDirs = fs.readdirSync(versionsDir).filter(file => {
+    const fullPath = path.join(versionsDir, file);
+    return fs.statSync(fullPath).isDirectory() && /^v\d+$/.test(file);
+  });
 
-// Uploads
-import uploadRoutes from './routes/upload.routes.js';
-app.use(`${API_PREFIX}/uploads`, uploadRoutes);
+  // Sort versions numerically (v1, v2, v3, etc.)
+  versionDirs.sort((a, b) => {
+    const numA = parseInt(a.slice(1), 10);
+    const numB = parseInt(b.slice(1), 10);
+    return numA - numB;
+  });
+
+  // Load routes for each version
+  for (const version of versionDirs) {
+    const versionPath = path.join(__dirname, version);
+    const routesPath = path.join(versionPath, 'routes');
+    
+    if (fs.existsSync(routesPath)) {
+      const routeFiles = fs.readdirSync(routesPath).filter(f => f.endsWith('.routes.js'));
+      
+      for (const routeFile of routeFiles) {
+        let routeName = routeFile.replace('.routes.js', ''); // e.g., 'auth', 'user', 'upload'
+        
+        // Pluralize route names for better REST convention
+        if (routeName === 'user') routeName = 'users';
+        if (routeName === 'upload') routeName = 'uploads';
+        
+        const routePath = path.join(routesPath, routeFile);
+        
+        try {
+          const routeModule = await import(`file://${routePath}`);
+          const router = routeModule.default;
+          
+          // Register route: /api/v1/auth, /api/v1/users, /api/v1/uploads, etc.
+          const apiPath = `/api/${version}/${routeName}`;
+          app.use(apiPath, router);
+          console.log(`✓ Route registered: ${apiPath}`);
+        } catch (err) {
+          console.error(`✗ Failed to load route ${routePath}:`, err.message);
+        }
+      }
+    }
+  }
+}
 
 // Error handler — normalize multer and validation errors
 app.use((err, req, res, next) => {

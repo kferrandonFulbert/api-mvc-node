@@ -1,14 +1,3 @@
-/*Exemple d'utilisation 🧪
-Démarre le serveur :
-npm run dev
-Upload : POST multipart/form-data à
-http://localhost:3000/api/v1/uploads
-champ file = le fichier image
-Réponse (201) :
-{ "filename": "1600000000-abc123.png", "url": "http://localhost:3000/api/v1uploads/1600000000-abc123.png" }
-Récupération du fichier :
-Ouvre l'URL http://localhost:3000/api/v1/uploads/<filename> dans le navigateur.
-*/
 export const uploadFile = (req, res) => {
   
   if (!req.file) {

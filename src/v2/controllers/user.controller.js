@@ -1,3 +1,5 @@
+import os from 'os';
+
 export const profile = (req, res) => {
   req.log?.info({ userId: req.user?.id }, 'profile requested');
   res.json({
@@ -7,9 +9,13 @@ export const profile = (req, res) => {
 };
 
 export const info = (req, res) => {
-  req.log?.info('info endpoint');
+  req.log?.info('info endpoint v2');
   res.status(200);
   res.json({
-    msg: "ok"
+    msg: "ok",
+    api_version: "v2",
+    os: os.platform(),
+    arch: os.arch(),
+    hostname: os.hostname()
   });
 };
