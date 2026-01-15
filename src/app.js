@@ -41,10 +41,12 @@ app.get('/docs.json', (req, res) => res.json(swaggerSpec));
 // Export function to initialize routes
 export async function initializeRoutes() {
   const versionsDir = path.join(__dirname, './');
+  console.log(versionsDir);
   const versionDirs = fs.readdirSync(versionsDir).filter(file => {
     const fullPath = path.join(versionsDir, file);
     return fs.statSync(fullPath).isDirectory() && /^v\d+$/.test(file);
   });
+
 
   // Sort versions numerically (v1, v2, v3, etc.)
   versionDirs.sort((a, b) => {
@@ -57,15 +59,16 @@ export async function initializeRoutes() {
   for (const version of versionDirs) {
     const versionPath = path.join(__dirname, version);
     const routesPath = path.join(versionPath, 'routes');
-    
+   
     if (fs.existsSync(routesPath)) {
       const routeFiles = fs.readdirSync(routesPath).filter(f => f.endsWith('.routes.js'));
-      
+       console.log(routeFiles);
       for (const routeFile of routeFiles) {
         let routeName = routeFile.replace('.routes.js', ''); // e.g., 'auth', 'user', 'upload'
         
         // Pluralize route names for better REST convention
         if (routeName === 'user') routeName = 'users';
+        if (routeName === 'citation') routeName = 'citations';
         if (routeName === 'upload') routeName = 'uploads';
         
         const routePath = path.join(routesPath, routeFile);

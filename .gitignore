@@ -21,3 +21,5 @@ logs
 
 # uploads
 uploads
+
+/generated/prisma
