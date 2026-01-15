@@ -1,10 +1,10 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import fs from 'fs';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+import fs from 'node:fs';
+import path from 'node:path';
 import { pinoMiddleware } from './utils/logger.js';
 import { rateLimit } from 'express-rate-limit'
 import swaggerUi from 'swagger-ui-express';
@@ -48,8 +48,8 @@ export async function initializeRoutes() {
 
   // Sort versions numerically (v1, v2, v3, etc.)
   versionDirs.sort((a, b) => {
-    const numA = parseInt(a.slice(1), 10);
-    const numB = parseInt(b.slice(1), 10);
+    const numA = Number.parseInt(a.slice(1), 10);
+    const numB = Number.parseInt(b.slice(1), 10);
     return numA - numB;
   });
 
@@ -89,7 +89,7 @@ export async function initializeRoutes() {
 // Error handler — normalize multer and validation errors
 app.use((err, req, res, next) => {
   // Multer-specific errors
-  if (err && err.name === 'MulterError') {
+  if (err?.name === 'MulterError') {
     const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     req.log?.warn({ err }, 'Multer error');
     return res.status(status).json({ error: err.message, code: err.code });
